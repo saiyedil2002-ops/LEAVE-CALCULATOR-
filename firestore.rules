@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- HARDENED GLOBAL HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedOwner() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'ussaiyedil1812@gmail.com';
+    }
+    function isAdmin() {
+      return isVerifiedOwner() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidHoliday(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.type is string && data.type in ['GH', 'RH'] &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSettings(data) {
+      return data.rhAnnualQuota is int && data.rhAnnualQuota >= 0 && data.rhAnnualQuota <= 10 &&
+             data.saturdayDepartureStartsMonday is bool &&
+             data.defaultStartOffsetDays is int && data.defaultStartOffsetDays >= 0 && data.defaultStartOffsetDays <= 2 &&
+             data.skipSundayOnClStart is bool &&
+             data.skipGhOnClStart is bool &&
+             data.skipRhOnClStart is bool &&
+             data.clSundayNotDeducted is bool &&
+             data.clGhNotDeducted is bool &&
+             data.clAutoUseRh is bool &&
+             data.elSundayCounts is bool &&
+             data.excludeSundayBeforeEl is bool &&
+             data.excludeSundayAfterEl is bool &&
+             data.elGhCounts is bool &&
+             data.elRhCounts is bool &&
+             data.saturdayEndJoinsMonday is bool &&
+             data.joinSkipSunday is bool &&
+             data.joinSkipMondayGh is bool &&
+             data.joinSkipAnyGh is bool &&
+             data.welcomeMessage is string && data.welcomeMessage.size() >= 1 && data.welcomeMessage.size() <= 300 &&
+             data.officialNote is string && data.officialNote.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBackup(data) {
+      return data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+             data.holidayCount is int && data.holidayCount >= 0 && data.holidayCount <= 5000 &&
+             data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 200 &&
+             data.createdByEmail == request.auth.token.email &&
+             data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 400000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- COLLECTIONS ---
+
+    // 1. Official GH / RH holiday reference calendar (zero PII; public read, admin write)
+    match /holidays/{holidayId} {
+      allow get: if isValidId(holidayId);
+      allow list: if true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(holidayId) &&
+                       incoming().keys().hasAll(['name', 'date', 'type', 'year', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'date', 'type', 'year', 'notes', 'createdAt', 'updatedAt']) &&
+                       isValidHoliday(incoming()) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       isValidId(holidayId) &&
+                       isValidHoliday(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'date', 'type', 'year', 'notes', 'updatedAt']) &&
+                       isAdmin();
+
+      allow delete: if isSignedIn() &&
+                       isValidId(holidayId) &&
+                       isAdmin();
+    }
+
+    // 2. Global leave calculation rules document ('global') (zero PII; public read, admin write)
+    match /settings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       settingId == 'global' &&
+                       incoming().keys().hasAll([
+                         'rhAnnualQuota', 'saturdayDepartureStartsMonday', 'defaultStartOffsetDays',
+                         'skipSundayOnClStart', 'skipGhOnClStart', 'skipRhOnClStart',
+                         'clSundayNotDeducted', 'clGhNotDeducted', 'clAutoUseRh',
+                         'elSundayCounts', 'excludeSundayBeforeEl', 'excludeSundayAfterEl',
+                         'elGhCounts', 'elRhCounts',
+                         'saturdayEndJoinsMonday', 'joinSkipSunday', 'joinSkipMondayGh', 'joinSkipAnyGh',
+                         'welcomeMessage', 'officialNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'rhAnnualQuota', 'saturdayDepartureStartsMonday', 'defaultStartOffsetDays',
+                         'skipSundayOnClStart', 'skipGhOnClStart', 'skipRhOnClStart',
+                         'clSundayNotDeducted', 'clGhNotDeducted', 'clAutoUseRh',
+                         'elSundayCounts', 'excludeSundayBeforeEl', 'excludeSundayAfterEl',
+                         'elGhCounts', 'elRhCounts',
+                         'saturdayEndJoinsMonday', 'joinSkipSunday', 'joinSkipMondayGh', 'joinSkipAnyGh',
+                         'welcomeMessage', 'officialNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSettings(incoming()) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       settingId == 'global' &&
+                       isValidSettings(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'rhAnnualQuota', 'saturdayDepartureStartsMonday', 'defaultStartOffsetDays',
+                         'skipSundayOnClStart', 'skipGhOnClStart', 'skipRhOnClStart',
+                         'clSundayNotDeducted', 'clGhNotDeducted', 'clAutoUseRh',
+                         'elSundayCounts', 'excludeSundayBeforeEl', 'excludeSundayAfterEl',
+                         'elGhCounts', 'elRhCounts',
+                         'saturdayEndJoinsMonday', 'joinSkipSunday', 'joinSkipMondayGh', 'joinSkipAnyGh',
+                         'welcomeMessage', 'officialNote', 'updatedAt'
+                       ]) &&
+                       isAdmin();
+
+      allow delete: if false;
+    }
+
+    // 3. Owner-only database backup snapshots (contains admin email PII — strictly admin read/write)
+    match /admin_backups/{backupId} {
+      allow get: if isSignedIn() && isValidId(backupId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(backupId) &&
+                       incoming().keys().hasAll(['label', 'holidayCount', 'createdByEmail', 'payloadJson', 'createdAt']) &&
+                       incoming().keys().hasOnly(['label', 'holidayCount', 'createdByEmail', 'payloadJson', 'createdAt']) &&
+                       isValidBackup(incoming()) &&
+                       isAdmin();
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(backupId) && isAdmin();
+    }
+
+    // 4. Secondary server-managed admin allowlist (never client-writable)
+    match /admins/{adminUid} {
+      allow read, write: if false;
+    }
+  }
+}

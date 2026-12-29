@@ -1,0 +1,6 @@
+{
+  "name": "BSF Leave Calc",
+  "description": "Mobile-first BSF Leave Calculator App for CL/EL calculations, 2027 GH/RH holiday calendar, PDF reports, standard calculator, and secure admin rule management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Free public CL & EL Leave Calculator, 12-month GH/RH Holiday Calendar, Standard Calculator, and print-ready PDF reports." />
+  <meta name="theme-color" content="#0B1F3A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BSF LEAVE CALC" />
+  <title>BSF LEAVE CALC</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/icon-192-round.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Install PWA Prompt Bar (hidden until installable or iOS Safari detected) -->
+    <div id="install-banner" class="install-banner hidden" role="region" aria-label="Install app">
+      <div class="install-banner-text">
+        <strong>Install BSF LEAVE CALC</strong>
+        <span id="install-banner-sub">Add to your home screen for quick offline access.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button id="install-btn" type="button" class="btn btn-gold btn-sm">Install App</button>
+        <button id="install-dismiss" type="button" class="btn-icon-light" aria-label="Dismiss install banner">✕</button>
+      </div>
+    </div>
+
+    <!-- ============ 1. HOME SCREEN ============ -->
+    <section id="screen-home" class="screen active" aria-label="Home">
+      <header class="hero-header">
+        <div class="hero-inner">
+          <div class="crest-frame crest-hero">
+            <img src="./assets/bsf-crest.jpg" alt="BSF Leave Calc Emblem" class="crest-img" />
+          </div>
+          <h1 class="app-title">BSF LEAVE CALC</h1>
+          <div class="gold-divider" aria-hidden="true"></div>
+          <p id="home-welcome" class="hero-welcome">
+            Accurate CL &amp; EL leave calculations, official GH/RH holiday synchronization, day-by-day ledger, and print-ready reports.
+          </p>
+          <button id="sync-status-pill" type="button" class="sync-pill" aria-label="Refresh holiday calendar">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-pill-text">48 Official Holidays • RH Quota: 2</span>
+          </button>
+        </div>
+      </header>
+      <div class="gold-stripe" aria-hidden="true"></div>
+
+      <main class="container home-menu">
+        <button type="button" class="menu-card" data-nav="calculator">
+          <span class="menu-icon icon-gold" aria-hidden="true">📅</span>
+          <span class="menu-content">
+            <span class="menu-title-row">
+              <span class="menu-title">Leave Calculator</span>
+              <span class="badge badge-navy">CL • EL</span>
+            </span>
+            <span class="menu-sub">CL &amp; EL automatic or manual rules</span>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="calendar">
+          <span class="menu-icon icon-red" aria-hidden="true">🗓️</span>
+          <span class="menu-content">
+            <span class="menu-title-row">
+              <span class="menu-title">Holiday Calendar</span>
+              <span class="badge badge-red" id="home-holiday-badge">48 Dates</span>
+            </span>
+            <span class="menu-sub">12-month GH (Red) &amp; RH (Green) calendar</span>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="standard">
+          <span class="menu-icon icon-green" aria-hidden="true">🧮</span>
+          <span class="menu-content">
+            <span class="menu-title-row">
+              <span class="menu-title">Standard Calculator</span>
+              <span class="badge badge-green">+ − × ÷ %</span>
+            </span>
+            <span class="menu-sub">Quick arithmetic &amp; percentages</span>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="admin">
+          <span class="menu-icon icon-navy" aria-hidden="true">🔐</span>
+          <span class="menu-content">
+            <span class="menu-title-row">
+              <span class="menu-title">Admin Login</span>
+              <span class="badge badge-slate">OWNER ONLY</span>
+            </span>
+            <span class="menu-sub">Owner rules, holidays &amp; backups</span>
+          </span>
+          <span class="menu-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <footer class="credit-footer">
+          <div class="credit-line">
+            <span class="credit-rule" aria-hidden="true"></span>
+            <span class="credit-name">Created by CT/GD SAIYEDIL MOLLA</span>
+            <span class="credit-rule" aria-hidden="true"></span>
+          </div>
+          <div class="credit-sub">FREE PUBLIC ACCESS • NO LOGIN REQUIRED • INSTALLABLE PWA</div>
+        </footer>
+      </main>
+    </section>
+
+    <!-- ============ 2. LEAVE CALCULATOR SCREEN ============ -->
+    <section id="screen-calculator" class="screen" aria-label="Leave Calculator">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-nav="home" aria-label="Back to Home">←</button>
+        <div class="top-bar-text">
+          <h2>Leave Calculator</h2>
+          <p id="calc-topbar-sub">CL / EL • RH Quota: 2/yr</p>
+        </div>
+      </header>
+      <div class="gold-stripe" aria-hidden="true"></div>
+
+      <main class="container stack-lg">
+        <form id="leave-form" class="card stack-md" novalidate>
+          <div>
+            <span class="field-label">Leave Type</span>
+            <div class="toggle-grid">
+              <button type="button" class="option-tile selected" data-leave-type="CL" id="btn-type-cl">
+                <span class="option-title">CL – Casual Leave</span>
+                <span class="option-sub">Sun &amp; GH excluded</span>
+              </button>
+              <button type="button" class="option-tile" data-leave-type="EL" id="btn-type-el">
+                <span class="option-title">EL – Earned Leave</span>
+                <span class="option-sub">Sun, GH, RH counted</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-days" class="field-label">Number of Leave Days</label>
+            <div class="stepper-row">
+              <button type="button" class="stepper-btn" id="days-dec" aria-label="Decrease leave days">−</button>
+              <input id="input-days" type="number" inputmode="numeric" min="1" max="365" value="10" class="input-field input-center" />
+              <button type="button" class="stepper-btn" id="days-inc" aria-label="Increase leave days">+</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-departure" class="field-label">Departure Date</label>
+            <input id="input-departure" type="date" value="2027-03-19" class="input-field" />
+            <span id="departure-weekday-hint" class="field-hint">Friday</span>
+          </div>
+
+          <div class="rh-quota-box">
+            <div>
+              <div class="rh-box-title" id="rh-box-title">Previously Used RH (2027)</div>
+              <div class="rh-box-sub" id="rh-box-sub">Shared annual quota: 2 • Remaining: 2</div>
+            </div>
+            <div class="stepper-inline">
+              <button type="button" class="stepper-btn stepper-sm" id="rh-dec" aria-label="Decrease used RH">−</button>
+              <span id="rh-prev-value" class="rh-prev-num">0</span>
+              <button type="button" class="stepper-btn stepper-sm" id="rh-inc" aria-label="Increase used RH">+</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Calculation Mode</span>
+            <div class="chip-row">
+              <button type="button" class="chip selected" data-mode="AUTO" id="btn-mode-auto">Automatic</button>
+              <button type="button" class="chip" data-mode="MANUAL" id="btn-mode-manual">Manual</button>
+            </div>
+          </div>
+
+          <div id="manual-start-wrap" class="field-group hidden">
+            <label for="input-manual-start" class="field-label">Manual Effective Start Date</label>
+            <input id="input-manual-start" type="date" value="2027-03-20" class="input-field" />
+            <p class="field-hint">
+              In Manual mode for CL, click Calculate once and toggle eligible RH dates below to choose which RH uses your quota.
+            </p>
+          </div>
+
+          <div id="calc-error" class="alert alert-error hidden" role="alert"></div>
+
+          <button type="submit" id="btn-calculate" class="btn btn-primary btn-lg btn-block">
+            CALCULATE
+          </button>
+        </form>
+
+        <!-- Manual RH Selector -->
+        <div id="manual-rh-card" class="card card-green hidden">
+          <h3 id="manual-rh-title" class="text-green">Select RH Dates to Apply</h3>
+          <div id="manual-rh-chips" class="chip-row"></div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="result-section" class="stack-md hidden">
+          <div class="card result-card">
+            <div class="result-banner">
+              <div>
+                <div class="result-eyebrow">FINAL JOINING DATE</div>
+                <div id="res-joining-date" class="result-joining">—</div>
+                <div id="res-joining-day" class="result-joining-sub">—</div>
+              </div>
+              <div class="result-badge-box">
+                <div id="res-badge-code" class="result-code">CL</div>
+                <div id="res-badge-deducted" class="result-code-sub">0 DEDUCTED</div>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric"><span>DEPARTURE DATE</span><strong id="res-departure">—</strong></div>
+              <div class="metric"><span>EFFECTIVE START</span><strong id="res-effective">—</strong></div>
+              <div class="metric"><span>LEAVE END DATE</span><strong id="res-end">—</strong></div>
+              <div class="metric"><span>REQUESTED DAYS</span><strong id="res-requested">—</strong></div>
+              <div class="metric"><span>ACTUAL DEDUCTED</span><strong id="res-deducted">—</strong></div>
+              <div class="metric"><span>TOTAL CALENDAR</span><strong id="res-calendar">—</strong></div>
+              <div class="metric"><span>SUNDAYS</span><strong id="res-sundays">—</strong></div>
+              <div class="metric metric-red"><span>GH COUNT</span><strong id="res-gh">—</strong></div>
+              <div class="metric metric-green"><span>RH USED / LEFT</span><strong id="res-rh">—</strong></div>
+            </div>
+            <div id="res-year-banner" class="alert alert-gold hidden"></div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-download-pdf" class="btn btn-red btn-block">📄 Download PDF</button>
+            <button type="button" id="btn-print-report" class="btn btn-outline btn-block">🖨️ Print Report</button>
+          </div>
+          <p class="field-hint text-center">
+            Tip: On mobile or desktop print dialogs, choose <strong>Save as PDF</strong> to download the official A4 PDF report.
+          </p>
+
+          <div class="card">
+            <h3 class="section-title">Calculation Breakdown</h3>
+            <ul id="res-explanations" class="explanation-list"></ul>
+          </div>
+
+          <div class="card card-flush">
+            <div class="table-card-header">
+              <span>Day-by-Day Ledger</span>
+              <span id="res-ledger-count">0 entries</span>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>DATE</th>
+                    <th>DAY</th>
+                    <th>HOLIDAY</th>
+                    <th>STATUS</th>
+                    <th>DEDUCT</th>
+                    <th>BALANCE</th>
+                  </tr>
+                </thead>
+                <tbody id="res-ledger-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <footer class="credit-footer">
+          <div class="credit-line">
+            <span class="credit-rule" aria-hidden="true"></span>
+            <span class="credit-name">Created by CT/GD SAIYEDIL MOLLA</span>
+            <span class="credit-rule" aria-hidden="true"></span>
+          </div>
+          <div class="credit-sub">FREE PUBLIC ACCESS • NO LOGIN REQUIRED</div>
+        </footer>
+      </main>
+    </section>
+
+    <!-- ============ 3. HOLIDAY CALENDAR SCREEN ============ -->
+    <section id="screen-calendar" class="screen" aria-label="Holiday Calendar">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-nav="home" aria-label="Back to Home">←</button>
+        <div class="top-bar-text">
+          <h2>Holiday Calendar</h2>
+          <p>GH (Red) • RH (Green) • Overlap</p>
+        </div>
+        <button type="button" id="btn-cal-sync" class="btn-topbar-icon" aria-label="Refresh holidays">↻</button>
+      </header>
+      <div class="gold-stripe" aria-hidden="true"></div>
+
+      <main class="container stack-md">
+        <div class="chip-row" role="group" aria-label="Holiday filters">
+          <button type="button" class="chip selected" data-cal-filter="ALL">All</button>
+          <button type="button" class="chip" data-cal-filter="GH">GH Only</button>
+          <button type="button" class="chip" data-cal-filter="RH">RH Only</button>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="cal-nav-row">
+            <button type="button" id="cal-year-prev" class="stepper-btn stepper-sm" aria-label="Previous year">‹</button>
+            <div class="cal-year-center">
+              <strong id="cal-year-label" class="mono">2027</strong>
+              <button type="button" id="cal-year-reset" class="badge badge-gold hidden">2027</button>
+            </div>
+            <button type="button" id="cal-year-next" class="stepper-btn stepper-sm" aria-label="Next year">›</button>
+          </div>
+
+          <div class="cal-month-bar">
+            <button type="button" id="cal-month-prev" class="btn-icon-gold" aria-label="Previous month">‹</button>
+            <span id="cal-month-label">JANUARY 2027</span>
+            <button type="button" id="cal-month-next" class="btn-icon-gold" aria-label="Next month">›</button>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span class="sun-col">SUN</span>
+            <span>MON</span>
+            <span>TUE</span>
+            <span>WED</span>
+            <span>THU</span>
+            <span>FRI</span>
+            <span>SAT</span>
+          </div>
+
+          <div id="cal-grid" class="cal-grid" role="grid" aria-label="Monthly holiday calendar"></div>
+
+          <div class="cal-legend">
+            <span><i class="dot dot-red"></i> GH (Red)</span>
+            <span><i class="dot dot-green"></i> RH (Green)</span>
+            <span><i class="dot dot-white"></i> Normal</span>
+            <span><i class="dot dot-overlap"></i> GH + RH</span>
+          </div>
+        </div>
+
+        <div id="cal-selected-card" class="card card-gold-border">
+          <div class="selected-date-head">
+            <strong id="cal-sel-title">26 Jan 2027 (Tuesday)</strong>
+            <span id="cal-sel-badge" class="badge badge-red">GH</span>
+          </div>
+          <div id="cal-sel-details" class="stack-xs"></div>
+        </div>
+
+        <div class="card card-flush">
+          <div class="table-card-header">
+            <span id="cal-list-title">January 2027 Holidays</span>
+            <span id="cal-list-count">0 item(s)</span>
+          </div>
+          <div id="cal-month-list" class="holiday-list"></div>
+        </div>
+
+        <footer class="credit-footer">
+          <div class="credit-line">
+            <span class="credit-rule" aria-hidden="true"></span>
+            <span class="credit-name">Created by CT/GD SAIYEDIL MOLLA</span>
+            <span class="credit-rule" aria-hidden="true"></span>
+          </div>
+          <div class="credit-sub">FREE PUBLIC ACCESS • NO LOGIN REQUIRED</div>
+        </footer>
+      </main>
+    </section>
+
+    <!-- ============ 4. STANDARD CALCULATOR SCREEN ============ -->
+    <section id="screen-standard" class="screen" aria-label="Standard Calculator">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-nav="home" aria-label="Back to Home">←</button>
+        <div class="top-bar-text">
+          <h2>Standard Calculator</h2>
+          <p>Arithmetic &amp; Percentages</p>
+        </div>
+      </header>
+      <div class="gold-stripe" aria-hidden="true"></div>
+
+      <main class="container std-calc-container">
+        <div class="std-display-card">
+          <div id="std-expression" class="std-expression">&nbsp;</div>
+          <div id="std-display" class="std-display" aria-live="polite">0</div>
+        </div>
+
+        <div class="std-keypad" id="std-keypad">
+          <button type="button" class="key key-red" data-key="AC">AC</button>
+          <button type="button" class="key key-navy" data-key="DEL" aria-label="Delete last digit">⌫</button>
+          <button type="button" class="key key-gold-soft" data-key="%">%</button>
+          <button type="button" class="key key-gold" data-key="DIVIDE">÷</button>
+
+          <button type="button" class="key" data-digit="7">7</button>
+          <button type="button" class="key" data-digit="8">8</button>
+          <button type="button" class="key" data-digit="9">9</button>
+          <button type="button" class="key key-gold" data-key="MULTIPLY">×</button>
+
+          <button type="button" class="key" data-digit="4">4</button>
+          <button type="button" class="key" data-digit="5">5</button>
+          <button type="button" class="key" data-digit="6">6</button>
+          <button type="button" class="key key-gold" data-key="SUBTRACT">−</button>
+
+          <button type="button" class="key" data-digit="1">1</button>
+          <button type="button" class="key" data-digit="2">2</button>
+          <button type="button" class="key" data-digit="3">3</button>
+          <button type="button" class="key key-gold" data-key="ADD">+</button>
+
+          <button type="button" class="key key-muted" data-key="SIGN">±</button>
+          <button type="button" class="key" data-digit="0">0</button>
+          <button type="button" class="key" data-key="DOT">.</button>
+          <button type="button" class="key key-green" data-key="EQ">=</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ 5. OWNER ADMIN PANEL SCREEN ============ -->
+    <section id="screen-admin" class="screen" aria-label="Admin Panel">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-nav="home" aria-label="Back to Home">←</button>
+        <div class="top-bar-text">
+          <h2>Admin Panel</h2>
+          <p id="admin-topbar-sub">Secure Owner Login</p>
+        </div>
+        <button type="button" id="btn-admin-signout" class="btn-topbar-icon hidden" aria-label="Sign out">⎋</button>
+      </header>
+      <div class="gold-stripe" aria-hidden="true"></div>
+
+      <main class="container stack-md">
+        <!-- Auth Gate -->
+        <div id="admin-gate" class="card auth-gate-card">
+          <div class="crest-frame crest-sm">
+            <img src="./assets/bsf-crest.jpg" alt="BSF Leave Calc Emblem" class="crest-img" />
+          </div>
+          <h3 id="admin-gate-title">Owner Admin Access</h3>
+          <p id="admin-gate-desc" class="field-hint text-center">
+            Public calculator and calendar tools remain completely free without login. Sign in with the verified owner Google account to manage official GH/RH holidays, rules, and backups.
+          </p>
+          <div id="admin-auth-alert" class="alert alert-error hidden" role="alert"></div>
+          <button type="button" id="btn-google-signin" class="btn btn-primary btn-block">
+            Sign in with Google
+          </button>
+          <button type="button" id="btn-gate-signout" class="btn btn-outline btn-block hidden">
+            Sign Out &amp; Switch Account
+          </button>
+          <p id="admin-config-note" class="field-hint text-center hidden">
+            To enable cloud sync and owner Google Sign-In on your web host, add your Firebase Web App config in <code>firebase-config.js</code> (no passwords or private keys are ever stored in frontend code).
+          </p>
+        </div>
+
+        <!-- Verified Owner Console -->
+        <div id="admin-console" class="stack-md hidden">
+          <div id="admin-status-msg" class="alert alert-success hidden" role="status"></div>
+          <div id="admin-error-msg" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-admin-tab="holidays" role="tab">Holidays</button>
+            <button type="button" class="tab-btn" data-admin-tab="rules" role="tab">Rules</button>
+            <button type="button" class="tab-btn" data-admin-tab="backup" role="tab">Backup</button>
+            <button type="button" class="tab-btn" data-admin-tab="system" role="tab">System</button>
+          </div>
+
+          <!-- Holidays Tab -->
+          <div id="admin-tab-holidays" class="admin-tab-panel active stack-sm">
+            <div class="action-row">
+              <button type="button" id="btn-add-holiday" class="btn btn-primary btn-block">+ Add Holiday</button>
+              <button type="button" id="btn-seed-2027" class="btn btn-outline btn-block">Push 2027 List</button>
+            </div>
+            <input type="search" id="admin-holiday-search" placeholder="Search name, date, GH/RH…" class="input-field" />
+            <div id="admin-holiday-count" class="field-hint">0 holidays shown</div>
+            <div id="admin-holiday-list" class="stack-xs"></div>
+          </div>
+
+          <!-- Rules Tab -->
+          <div id="admin-tab-rules" class="admin-tab-panel card stack-sm">
+            <h3>Yearly RH Quota</h3>
+            <div class="stepper-inline">
+              <button type="button" class="stepper-btn stepper-sm" id="rule-quota-dec" aria-label="Decrease RH quota">−</button>
+              <span id="rule-quota-val" class="rh-prev-num">2</span>
+              <button type="button" class="stepper-btn stepper-sm" id="rule-quota-inc" aria-label="Increase RH quota">+</button>
+            </div>
+            <hr class="divider" />
+            <h3>Departure &amp; CL Rules</h3>
+            <div id="rules-cl-list" class="stack-xs"></div>
+            <hr class="divider" />
+            <h3>EL Rules</h3>
+            <div id="rules-el-list" class="stack-xs"></div>
+            <hr class="divider" />
+            <h3>Joining Rules</h3>
+            <div id="rules-join-list" class="stack-xs"></div>
+            <hr class="divider" />
+            <h3>App Messages</h3>
+            <label for="rule-welcome" class="field-label">Home Welcome Message</label>
+            <textarea id="rule-welcome" rows="2" maxlength="300" class="input-field"></textarea>
+            <label for="rule-official-note" class="field-label">Report Footer Notice</label>
+            <textarea id="rule-official-note" rows="2" maxlength="300" class="input-field"></textarea>
+            <button type="button" id="btn-save-rules" class="btn btn-primary btn-block">Save &amp; Sync Rules Globally</button>
+          </div>
+
+          <!-- Backup Tab -->
+          <div id="admin-tab-backup" class="admin-tab-panel stack-sm">
+            <div class="card stack-sm">
+              <h3>Cloud Backup Snapshot</h3>
+              <label for="backup-label-input" class="field-label">Snapshot Label</label>
+              <input id="backup-label-input" type="text" maxlength="120" class="input-field" />
+              <button type="button" id="btn-create-backup" class="btn btn-primary btn-block">Create Cloud Snapshot</button>
+              <div class="action-row">
+                <button type="button" id="btn-export-json" class="btn btn-outline btn-block">Export JSON</button>
+                <label class="btn btn-outline btn-block file-btn">
+                  Import JSON
+                  <input type="file" id="input-import-json" accept="application/json,.json,text/plain" hidden />
+                </label>
+              </div>
+            </div>
+            <h3 id="backup-list-heading">Saved Cloud Snapshots (0)</h3>
+            <div id="admin-backup-list" class="stack-xs"></div>
+          </div>
+
+          <!-- System Tab -->
+          <div id="admin-tab-system" class="admin-tab-panel card stack-xs">
+            <h3>System Information</h3>
+            <hr class="divider" />
+            <div id="admin-system-rows" class="sys-grid"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- Holiday Editor Modal -->
+    <div id="holiday-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="holiday-modal-title">
+      <div class="modal-card stack-sm">
+        <h3 id="holiday-modal-title">Add Official Holiday</h3>
+        <input id="edit-hol-name" type="text" maxlength="120" placeholder="Holiday Name" class="input-field" />
+        <input id="edit-hol-date" type="date" class="input-field" />
+        <div class="chip-row">
+          <button type="button" class="chip selected" data-edit-type="GH" id="edit-type-gh">Gazetted Holiday</button>
+          <button type="button" class="chip" data-edit-type="RH" id="edit-type-rh">Restricted Holiday</button>
+        </div>
+        <input id="edit-hol-notes" type="text" maxlength="200" placeholder="Notes (optional)" class="input-field" />
+        <div id="edit-hol-error" class="alert alert-error hidden"></div>
+        <div class="action-row">
+          <button type="button" id="btn-hol-cancel" class="btn btn-outline btn-block">Cancel</button>
+          <button type="button" id="btn-hol-save" class="btn btn-primary btn-block">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Printable Official Report Container (visible only during print / PDF save) -->
+    <div id="print-report" class="print-only" aria-hidden="true"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Official Gazetted (GH) or Restricted (RH) holiday record synchronized to all public users.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Official name of the holiday (1-120 chars)." },
+        "date": { "type": "string", "format": "date", "description": "ISO date YYYY-MM-DD." },
+        "type": { "type": "string", "enum": ["GH", "RH"], "description": "Gazetted or Restricted holiday type." },
+        "year": { "type": "integer", "description": "Calendar year extracted from date (2000-2100)." },
+        "notes": { "type": "string", "description": "Optional note (e.g., lunar sighting dependent)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "date", "type", "year", "createdAt", "updatedAt"]
+    },
+    "LeaveSettings": {
+      "title": "LeaveSettings",
+      "description": "Global configurable CL, EL, RH quota, departure, and joining calculation rules.",
+      "type": "object",
+      "properties": {
+        "rhAnnualQuota": { "type": "integer", "description": "Maximum RH quota per calendar year (0-10)." },
+        "saturdayDepartureStartsMonday": { "type": "boolean" },
+        "defaultStartOffsetDays": { "type": "integer", "description": "0 = same day, 1 = next day, 2 = two days after." },
+        "skipSundayOnClStart": { "type": "boolean" },
+        "skipGhOnClStart": { "type": "boolean" },
+        "skipRhOnClStart": { "type": "boolean" },
+        "clSundayNotDeducted": { "type": "boolean" },
+        "clGhNotDeducted": { "type": "boolean" },
+        "clAutoUseRh": { "type": "boolean" },
+        "elSundayCounts": { "type": "boolean" },
+        "excludeSundayBeforeEl": { "type": "boolean" },
+        "excludeSundayAfterEl": { "type": "boolean" },
+        "elGhCounts": { "type": "boolean" },
+        "elRhCounts": { "type": "boolean" },
+        "saturdayEndJoinsMonday": { "type": "boolean" },
+        "joinSkipSunday": { "type": "boolean" },
+        "joinSkipMondayGh": { "type": "boolean" },
+        "joinSkipAnyGh": { "type": "boolean" },
+        "welcomeMessage": { "type": "string", "description": "Displayed welcome message (1-300 chars)." },
+        "officialNote": { "type": "string", "description": "Optional notice displayed in reports and footer (0-300 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "rhAnnualQuota",
+        "saturdayDepartureStartsMonday",
+        "defaultStartOffsetDays",
+        "skipSundayOnClStart",
+        "skipGhOnClStart",
+        "skipRhOnClStart",
+        "clSundayNotDeducted",
+        "clGhNotDeducted",
+        "clAutoUseRh",
+        "elSundayCounts",
+        "excludeSundayBeforeEl",
+        "excludeSundayAfterEl",
+        "elGhCounts",
+        "elRhCounts",
+        "saturdayEndJoinsMonday",
+        "joinSkipSunday",
+        "joinSkipMondayGh",
+        "joinSkipAnyGh",
+        "welcomeMessage",
+        "officialNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminBackup": {
+      "title": "AdminBackup",
+      "description": "Owner-only cloud backup snapshot of holidays and calculation settings.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "description": "Human-readable backup title (1-120 chars)." },
+        "holidayCount": { "type": "integer", "description": "Number of holidays included in snapshot." },
+        "createdByEmail": { "type": "string", "description": "Verified admin email that created the backup." },
+        "payloadJson": { "type": "string", "description": "Serialized backup snapshot string (2-400000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["label", "holidayCount", "createdByEmail", "payloadJson", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Public read-only official GH/RH holiday calendar; writable only by verified Admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/LeaveSettings" },
+      "description": "Global leave calculation rules at document ID 'global'; public read, Admin write."
+    },
+    "/admin_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/AdminBackup" },
+      "description": "Private Admin-only backup snapshots for disaster recovery and restore."
+    }
+  }
+}
